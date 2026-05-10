@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BeyToGo - Epic Beyblade Battle Arena. Choose your Bey, launch it, and battle in the stadium!">
+    <title>BeyToGo — Beyblade Battle Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ========== TITLE SCREEN ========== -->
+    <div id="screen-title" class="screen active">
+        <div class="title-bg-effects">
+            <div class="spark spark-1"></div>
+            <div class="spark spark-2"></div>
+            <div class="spark spark-3"></div>
+            <div class="spark spark-4"></div>
+        </div>
+        <div class="title-content">
+            <div class="title-logo">
+                <div class="logo-ring"></div>
+                <h1 class="game-title">BEY<span class="title-accent">TO</span>GO</h1>
+                <p class="title-subtitle">BATTLE ARENA</p>
+            </div>
+            <div class="title-tagline">LET IT RIP!</div>
+            <button id="btn-play" class="btn btn-primary btn-glow">
+                <span class="btn-icon">⚡</span> START BATTLE
+            </button>
+            <button id="btn-how-to-play" class="btn btn-secondary">
+                <span class="btn-icon">📖</span> HOW TO PLAY
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== HOW TO PLAY SCREEN ========== -->
+    <div id="screen-howto" class="screen">
+        <div class="panel-container">
+            <h2 class="panel-title">HOW TO PLAY</h2>
+            <div class="howto-grid">
+                <div class="howto-card">
+                    <div class="howto-icon">🎯</div>
+                    <h3>1. Choose Your Bey</h3>
+                    <p>Pick from Attack, Defense, Stamina, or Balance types. Each has unique stats and abilities.</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-icon">🚀</div>
+                    <h3>2. Launch!</h3>
+                    <p>Time your launch perfectly! Hold the launch button and release at max power for the best RPM.</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-icon">💥</div>
+                    <h3>3. Battle</h3>
+                    <p>Watch your Bey clash in the stadium. Use attack buttons to trigger special moves and knockbacks!</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-icon">🏆</div>
+                    <h3>4. Win!</h3>
+                    <p>Knock the opponent out of the stadium, drain their stamina, or trigger a Burst to win!</p>
+                </div>
+            </div>
+            <div class="win-conditions">
+                <h3>Win Conditions</h3>
+                <div class="condition"><span class="condition-icon ko">KO</span> Ring Out — knock opponent out of the stadium</div>
+                <div class="condition"><span class="condition-icon stamina">ST</span> Spin Finish — opponent's stamina hits zero</div>
+                <div class="condition"><span class="condition-icon burst">BU</span> Burst Finish — break apart the opponent's Bey!</div>
+            </div>
+            <button id="btn-howto-back" class="btn btn-secondary">← BACK</button>
+        </div>
+    </div>
+
+    <!-- ========== BEY SELECT SCREEN ========== -->
+    <div id="screen-select" class="screen">
+        <div class="select-container">
+            <h2 class="panel-title">CHOOSE YOUR BEY</h2>
+            <div id="bey-roster" class="bey-roster"></div>
+            <div id="bey-preview" class="bey-preview">
+                <div class="preview-bey-visual">
+                    <canvas id="preview-canvas" width="200" height="200"></canvas>
+                </div>
+                <div class="preview-stats" id="preview-stats"></div>
+            </div>
+            <div class="select-actions">
+                <button id="btn-select-back" class="btn btn-secondary">← BACK</button>
+                <button id="btn-confirm-bey" class="btn btn-primary btn-glow" disabled>
+                    <span class="btn-icon">⚔️</span> READY TO BATTLE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== LAUNCHER SCREEN ========== -->
+    <div id="screen-launcher" class="screen">
+        <div class="launcher-container">
+            <h2 class="panel-title">LAUNCH YOUR BEY!</h2>
+            <div class="launcher-visual">
+                <div class="launcher-device" id="launcher-device">
+                    <div class="launcher-handle"></div>
+                    <div class="launcher-ripcord" id="ripcord">
+                        <div class="ripcord-grip" id="ripcord-grip">PULL!</div>
+                        <div class="ripcord-line" id="ripcord-line"></div>
+                    </div>
+                </div>
+                <div class="power-meter">
+                    <div class="power-label">POWER</div>
+                    <div class="power-bar-bg">
+                        <div class="power-bar-fill" id="power-fill"></div>
+                    </div>
+                    <div class="power-value" id="power-value">0%</div>
+                </div>
+            </div>
+            <p class="launcher-instruction" id="launcher-instruction">Click & hold the ripcord, then drag right to launch!</p>
+            <div class="launch-angle-control">
+                <label>Launch Angle: <span id="angle-display">0°</span></label>
+                <input type="range" id="launch-angle" min="-45" max="45" value="0" class="angle-slider">
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== BATTLE SCREEN ========== -->
+    <div id="screen-battle" class="screen">
+        <div class="battle-hud">
+            <div class="hud-player hud-left" id="hud-player">
+                <div class="hud-name" id="hud-p-name">Player</div>
+                <div class="hud-bey-name" id="hud-p-bey">---</div>
+                <div class="hud-bar-container">
+                    <div class="hud-bar stamina-bar">
+                        <div class="hud-bar-fill" id="hud-p-stamina"></div>
+                    </div>
+                    <span class="hud-bar-label">STAMINA</span>
+                </div>
+                <div class="hud-bar-container">
+                    <div class="hud-bar burst-bar">
+                        <div class="hud-bar-fill" id="hud-p-burst"></div>
+                    </div>
+                    <span class="hud-bar-label">BURST GAUGE</span>
+                </div>
+                <div class="hud-rpm" id="hud-p-rpm">RPM: 0</div>
+            </div>
+
+            <div class="battle-timer" id="battle-timer">60</div>
+
+            <div class="hud-player hud-right" id="hud-enemy">
+                <div class="hud-name">CPU</div>
+                <div class="hud-bey-name" id="hud-e-bey">---</div>
+                <div class="hud-bar-container">
+                    <div class="hud-bar stamina-bar">
+                        <div class="hud-bar-fill" id="hud-e-stamina"></div>
+                    </div>
+                    <span class="hud-bar-label">STAMINA</span>
+                </div>
+                <div class="hud-bar-container">
+                    <div class="hud-bar burst-bar">
+                        <div class="hud-bar-fill" id="hud-e-burst"></div>
+                    </div>
+                    <span class="hud-bar-label">BURST GAUGE</span>
+                </div>
+                <div class="hud-rpm" id="hud-e-rpm">RPM: 0</div>
+            </div>
+        </div>
+
+        <canvas id="battle-canvas"></canvas>
+
+        <div class="attack-controls" id="attack-controls">
+            <button id="btn-attack-rush" class="btn-attack attack-rush" title="Rush Attack">
+                <span class="attack-icon">💨</span>
+                <span class="attack-name">RUSH</span>
+                <div class="cooldown-overlay" id="cd-rush"></div>
+            </button>
+            <button id="btn-attack-smash" class="btn-attack attack-smash" title="Smash Attack">
+                <span class="attack-icon">💥</span>
+                <span class="attack-name">SMASH</span>
+                <div class="cooldown-overlay" id="cd-smash"></div>
+            </button>
+            <button id="btn-attack-counter" class="btn-attack attack-counter" title="Counter Stance">
+                <span class="attack-icon">🛡️</span>
+                <span class="attack-name">COUNTER</span>
+                <div class="cooldown-overlay" id="cd-counter"></div>
+            </button>
+            <button id="btn-attack-special" class="btn-attack attack-special" title="Special Move">
+                <span class="attack-icon">🌟</span>
+                <span class="attack-name">SPECIAL</span>
+                <div class="cooldown-overlay" id="cd-special"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== RESULT SCREEN ========== -->
+    <div id="screen-result" class="screen">
+        <div class="result-container">
+            <div class="result-visual" id="result-visual"></div>
+            <h2 class="result-title" id="result-title">VICTORY!</h2>
+            <p class="result-type" id="result-type">Ring Out Finish!</p>
+            <div class="result-stats" id="result-stats"></div>
+            <div class="result-actions">
+                <button id="btn-rematch" class="btn btn-primary btn-glow">
+                    <span class="btn-icon">🔄</span> REMATCH
+                </button>
+                <button id="btn-result-menu" class="btn btn-secondary">
+                    <span class="btn-icon">🏠</span> MAIN MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ANNOUNCER OVERLAY ========== -->
+    <div id="announcer" class="announcer hidden">
+        <div class="announcer-text" id="announcer-text">3</div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
